@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pods | Voice Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { colors: { pod: { black: '#0a0a0a', darkblue: '#0f172a', darkgreen: '#022c22', accent: '#10b981' } } } } }
+    </script>
+</head>
+<body class="bg-pod-black text-gray-200 h-screen overflow-hidden flex">
+
+    <aside class="w-64 bg-pod-darkblue border-r border-gray-800 flex flex-col">
+        <div class="h-16 flex items-center px-6 border-b border-gray-800 font-bold text-xl text-pod-accent">PODS</div>
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+            <div>
+                <ul class="space-y-1">
+                    <a href="dashboard.html" class="block px-3 py-2 hover:bg-gray-800/50 rounded-md text-sm text-gray-400 transition"># skyline-tower</a>
+                    <a href="voice.html" class="flex items-center px-3 py-2 bg-pod-darkgreen border-l-2 border-pod-accent rounded-r-md text-sm font-medium text-white mt-4"><span class="mr-2">🔊</span> Design Team Alpha</a>
+                </ul>
+            </div>
+        </div>
+        <a href="settings.html" class="p-4 border-t border-gray-800 bg-pod-black hover:bg-gray-900 transition flex items-center justify-between cursor-pointer">
+            <span class="text-sm text-white">Back to Settings</span>
+        </a>
+    </aside>
+
+    <main class="flex-1 flex flex-col items-center justify-center bg-[#050505] relative">
+        <div class="absolute top-6 right-6 flex items-center space-x-2 bg-red-900/30 border border-red-500/50 px-4 py-2 rounded-full">
+            <div class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
+            <span class="text-xs text-red-400 font-mono">REC - Auto-syncing to Cloud Storage</span>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-10 tracking-wide">Design Team Alpha Voice Pod</h2>
+
+        <div class="grid grid-cols-3 gap-8 mb-16">
+            <div class="flex flex-col items-center">
+                <img src="https://ui-avatars.com/api/?name=User&background=10b981&color=fff" class="w-24 h-24 rounded-full border-4 border-pod-accent shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                <p class="mt-3 font-semibold text-white">You</p>
+            </div>
+            <div class="flex flex-col items-center opacity-50">
+                <img src="https://ui-avatars.com/api/?name=Sarah&background=random" class="w-24 h-24 rounded-full border-4 border-gray-700">
+                <p class="mt-3 font-semibold text-gray-400">Sarah (Muted)</p>
+            </div>
+        </div>
+
+        <div class="flex space-x-6 bg-pod-darkblue p-4 rounded-2xl border border-gray-800">
+            <button class="w-12 h-12 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-xl transition">🎤</button>
+            <button class="w-12 h-12 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-xl transition">🎧</button>
+            <button class="w-12 h-12 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-xl transition">📺</button>
+            <a href="dashboard.html" class="w-12 h-12 rounded-full bg-red-500/80 hover:bg-red-500 flex items-center justify-center text-xl transition shadow-[0_0_15px_rgba(239,68,68,0.4)]">📞</a>
+        </div>
+    </main>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pods | Audio Node</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { colors: { pod: { black: '#050505', darkblue: '#0a0f1a', darkgreen: '#011c15', accent: '#10b981' } }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'] } } } }
+    </script>
+    <style>
+        body { background-color: #050505; }
+        .audio-wave { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 250px; height: 250px; border-radius: 50%;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            animation: pulse-wave 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes pulse-wave { 0% { width: 150px; height: 150px; opacity: 1; } 100% { width: 400px; height: 400px; opacity: 0; } }
+    </style>
+</head>
+<body class="text-gray-200 h-screen overflow-hidden relative font-sans">
+
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.03]">
+        <h1 class="text-[18vw] font-display font-bold text-white tracking-tighter mix-blend-overlay">S Y N C</h1>
+    </div>
+
+    <header class="absolute top-0 left-0 w-full p-8 flex justify-between items-start z-20">
+        <div class="font-display font-bold text-xl tracking-[0.2em] text-white">PODS</div>
+        <div class="bg-red-900/20 border border-red-500/30 backdrop-blur-md px-4 py-2 rounded-full flex items-center space-x-3">
+            <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+            <span class="text-xs text-red-400 font-display tracking-widest uppercase">Cloud Sync Active</span>
+        </div>
+    </header>
+
+    <main class="absolute inset-0 z-10 flex items-center justify-center">
+        <div class="relative w-[600px] h-[600px] flex items-center justify-center">
+            
+            <div class="relative z-10 flex flex-col items-center">
+                <div class="audio-wave"></div>
+                <img src="https://ui-avatars.com/api/?name=You&background=10b981&color=000" class="w-32 h-32 rounded-full border-4 border-pod-accent shadow-[0_0_40px_rgba(16,185,129,0.3)] relative z-10">
+                <span class="mt-4 font-display tracking-widest text-sm bg-black/50 px-3 py-1 rounded-full backdrop-blur-sm">John Doe</span>
+            </div>
+
+            <div class="absolute top-20 right-20 flex flex-col items-center opacity-60">
+                <img src="https://ui-avatars.com/api/?name=Sarah&background=random" class="w-20 h-20 rounded-full border-2 border-gray-600 grayscale">
+                <span class="mt-2 font-display tracking-widest text-xs text-gray-500 flex items-center">
+                    <svg class="w-3 h-3 mr-1 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM12.293 7.293a1 1 0 011.414 0L15 8.586l1.293-1.293a1 1 0 111.414 1.414L16.414 10l1.293 1.293a1 1 0 01-1.414 1.414L15 11.414l-1.293 1.293a1 1 0 01-1.414-1.414L13.586 10l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    Sarah
+                </span>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="fixed bottom-10 left-1/2 transform -translate-x-1/2 z-50">
+        <div class="bg-[#0f1115]/90 backdrop-blur-xl p-1.5 rounded-full flex items-center shadow-[0_10px_40px_rgba(0,0,0,0.8)] border border-gray-800">
+            
+            <button class="w-14 h-14 bg-gray-800/50 hover:bg-gray-700 text-white rounded-full flex items-center justify-center transition border border-gray-700">
+                🎤
+            </button>
+            <button class="w-14 h-14 bg-gray-800/50 hover:bg-gray-700 text-white rounded-full flex items-center justify-center transition border border-gray-700 ml-2">
+                🎧
+            </button>
+            
+            <div class="px-6 h-14 flex flex-col justify-center items-center mx-4 border-l border-r border-gray-800">
+                <span class="font-display text-[10px] text-gray-500 tracking-widest uppercase">Active Pod</span>
+                <span class="font-display text-sm text-pod-accent tracking-widest">Design Team Alpha</span>
+            </div>
+
+            <a href="dashboard.html" class="px-8 h-14 bg-red-600 hover:bg-red-500 text-white font-display font-bold uppercase tracking-widest rounded-full transition flex items-center shadow-[0_0_20px_rgba(220,38,38,0.3)]">
+                Disconnect
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pods | Identity Configurations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { colors: { pod: { black: '#050505', darkblue: '#0a0f1a', darkgreen: '#011c15', accent: '#10b981' } }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'], mono: ['Fira Code', 'monospace'] } } } }
+    </script>
+    <style>
+        body { background-color: #050505; }
+        .bg-grid { background-size: 50px 50px; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px); }
+    </style>
+</head>
+<body class="text-gray-200 h-screen overflow-hidden relative font-sans bg-grid">
+
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.03]">
+        <h1 class="text-[14vw] font-display font-bold text-white tracking-tighter mix-blend-overlay">C O N F I G</h1>
+    </div>
+
+    <main class="absolute inset-0 z-10 flex flex-col items-center justify-center p-10">
+        <div class="w-full max-w-5xl flex gap-10">
+            
+            <div class="flex-1 bg-[#0a0f1a]/60 backdrop-blur-md p-10 rounded-3xl border border-gray-800">
+                <div class="flex items-center space-x-6 mb-12 border-b border-gray-800/50 pb-8">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=10b981&color=000" class="w-20 h-20 rounded-full border-2 border-pod-accent">
+                    <div>
+                        <button class="bg-gray-800/50 hover:bg-gray-700 text-white px-5 py-2 rounded-lg text-sm font-display tracking-wide transition border border-gray-700">Update Node Avatar</button>
+                    </div>
+                </div>
+
+                <h3 class="font-display font-bold text-pod-accent uppercase tracking-widest mb-6 text-sm">Workspace Parameters</h3>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-xs font-display tracking-widest text-gray-500 mb-2 uppercase">Domain Expertise</label>
+                        <input type="text" value="Structural Engineering, 3D Rendering" class="w-full bg-black/50 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-pod-accent transition font-light">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-display tracking-widest text-gray-500 mb-2 uppercase">AI Directive Override</label>
+                        <select class="w-full bg-black/50 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-pod-accent transition font-light appearance-none">
+                            <option>Strictly Professional Structuring</option>
+                            <option>Casual Collaboration Tone</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-96 bg-[#020504] border border-pod-accent/20 rounded-3xl p-10 relative overflow-hidden shadow-[inset_0_0_40px_rgba(1,28,21,1)]">
+                <div class="absolute top-0 right-0 bg-red-900/40 text-red-400 text-[10px] px-4 py-2 rounded-bl-xl font-mono tracking-widest border-b border-l border-red-900/50 flex items-center">
+                    <span class="w-2 h-2 bg-red-500 rounded-full mr-2 animate-pulse"></span> SYSTEM LOCKED (HR)
+                </div>
+                
+                <h3 class="font-mono font-bold text-gray-400 uppercase tracking-widest mb-8 text-sm pt-4">Identity_Matrix</h3>
+                
+                <div class="space-y-6 font-mono text-sm">
+                    <div>
+                        <label class="block text-[10px] text-gray-600 mb-1">USER_CLASSIFICATION</label>
+                        <div class="text-pod-accent bg-black/50 p-3 border border-gray-800 rounded-lg">John Doe</div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-600 mb-1">HASH_ID</label>
+                        <div class="text-pod-accent bg-black/50 p-3 border border-gray-800 rounded-lg">ARC-4492</div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-600 mb-1">CLEARANCE_LEVEL</label>
+                        <div class="text-pod-accent bg-black/50 p-3 border border-gray-800 rounded-lg">Tier 2 - Lead Arch</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="fixed bottom-10 left-1/2 transform -translate-x-1/2 z-50">
+        <div class="bg-[#0f1115]/90 backdrop-blur-xl p-1.5 rounded-full flex items-center shadow-[0_10px_40px_rgba(0,0,0,0.8)] border border-gray-800">
+            <a href="dashboard.html" class="w-14 h-14 bg-pod-black text-gray-400 hover:text-white rounded-full flex items-center justify-center hover:bg-gray-800 transition shadow-inner border border-gray-800">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            </a>
+            <div class="px-8 h-14 flex items-center font-display text-sm tracking-widest text-white uppercase">
+                Identity Config
+            </div>
+            <button class="px-8 h-14 bg-pod-accent text-pod-black font-display font-bold uppercase tracking-widest rounded-full hover:bg-emerald-400 transition ml-4">
+                Commit Changes
+            </button>
+        </div>
+    </div>
+</body>
+</html>

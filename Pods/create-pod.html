@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pods | Create New Pod</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            darkMode: 'class', 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        pod: { black: '#0e1217', darkblue: '#0a0f1a', darkgreen: '#011c15', accent: '#10b981' } 
+                    }, 
+                    fontFamily: { 
+                        sans: ['Inter', 'sans-serif'], 
+                        logo: ['Outfit', 'sans-serif'] 
+                    } 
+                } 
+            } 
+        }
+    </script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0e1217; color: #e2e8f0; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 0; }
+        .glass-panel { position: relative; z-index: 10; background: rgba(10, 15, 26, 0.85); backdrop-filter: blur(16px); }
+    </style>
+</head>
+<body class="flex items-center justify-center h-screen">
+
+    <canvas id="networkCanvas"></canvas>
+
+    <div class="glass-panel border border-gray-800 rounded-3xl w-full max-w-md shadow-[0_0_80px_rgba(0,0,0,0.8)] p-10 flex flex-col transform animate-[fadeIn_0.3s_ease-out]">
+        
+        <div class="flex items-center justify-center mb-8">
+            <div class="w-12 h-12 bg-pod-accent rounded-tl-xl rounded-br-xl transform rotate-45 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                <div class="w-5 h-5 bg-[#0e1217] rounded-full"></div>
+            </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white text-center mb-2">Initialize New Pod</h2>
+        <p class="text-gray-400 text-sm text-center mb-10">Configure your secure architectural environment.</p>
+
+        <form class="space-y-6" action="dashboard.html">
+            <div>
+                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Pod Name</label>
+                <input type="text" placeholder="e.g. Foundation Specs" required class="w-full bg-[#12141a]/90 border border-gray-700/50 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-pod-accent transition shadow-inner">
+            </div>
+            
+            <div>
+                <div class="flex justify-between items-end mb-2">
+                    <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest">Unique Security Code</label>
+                    <span class="text-[10px] text-pod-accent font-mono uppercase tracking-widest bg-pod-darkgreen/50 px-2 py-0.5 rounded border border-pod-accent/30">Auto-Generated</span>
+                </div>
+                
+                <div class="relative">
+                    <input type="text" id="podCode" readonly class="w-full bg-[#0a0d12] border border-gray-700/50 rounded-xl px-4 py-3 text-pod-accent font-bold focus:outline-none transition shadow-inner font-mono tracking-[0.2em] uppercase cursor-not-allowed selection:bg-transparent">
+                    
+                    <button type="button" onclick="generateCode()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-white transition p-2 bg-gray-800/50 hover:bg-gray-700 rounded-lg border border-gray-700" title="Generate New Code">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-3">Share this 7-digit key with your team to grant them access.</p>
+            </div>
+
+            <div class="flex space-x-4 pt-6">
+                <a href="dashboard.html" class="flex-1 text-center bg-gray-800/50 hover:bg-gray-700 text-gray-300 font-semibold py-3 rounded-xl transition border border-gray-700">Cancel</a>
+                <button type="submit" class="flex-1 bg-pod-accent hover:bg-emerald-400 text-[#0e1217] font-bold py-3 rounded-xl transition shadow-[0_0_15px_rgba(16,185,129,0.3)]">Create Pod</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // --- Auto-Generate Code Logic ---
+        function generateCode() {
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 7; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            
+            const codeInput = document.getElementById('podCode');
+            codeInput.value = result;
+            
+            // Subtle flash animation to indicate the code changed
+            codeInput.classList.add('bg-pod-accent/20', 'text-white');
+            setTimeout(() => {
+                codeInput.classList.remove('bg-pod-accent/20', 'text-white');
+            }, 200);
+        }
+
+        // Generate a code immediately when the page loads
+        window.addEventListener('DOMContentLoaded', generateCode);
+
+
+        // --- Background Animation ---
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let particlesArray = [];
+        class Particle {
+            constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 2; this.speedX = (Math.random() * 1) - 0.5; this.speedY = (Math.random() * 1) - 0.5; }
+            update() { this.x += this.speedX; this.y += this.speedY; if (this.x < 0 || this.x > canvas.width) this.speedX *= -1; if (this.y < 0 || this.y > canvas.height) this.speedY *= -1; }
+            draw() { ctx.fillStyle = 'rgba(16, 185, 129, 0.4)'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        function init() { particlesArray = []; for (let i = 0; i < 90; i++) particlesArray.push(new Particle()); }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update(); particlesArray[i].draw();
+                for (let j = i; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x; const dy = particlesArray[i].y - particlesArray[j].y; const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 150) { ctx.beginPath(); ctx.strokeStyle = `rgba(16, 185, 129, ${0.2 - distance/750})`; ctx.lineWidth = 1; ctx.moveTo(particlesArray[i].x, particlesArray[i].y); ctx.lineTo(particlesArray[j].x, particlesArray[j].y); ctx.stroke(); }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; init(); });
+        init(); animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pods | Collaborative Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            darkMode: 'class', 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        pod: { 
+                            black: '#0e1217', 
+                            darkblue: '#0a0f1a', 
+                            darkgreen: '#011c15', 
+                            accent: '#10b981', 
+                            panel: 'rgba(10, 15, 26, 0.85)' 
+                        } 
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        logo: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                } 
+            } 
+        }
+    </script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0e1217; color: #e2e8f0; }
+        
+        canvas { position: absolute; top: 0; left: 0; z-index: 0; }
+        
+        .glass-ui { position: relative; z-index: 10; height: 100vh; display: flex; flex-direction: column; }
+        
+        .neon-text {
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #10b981, 0 0 40px #10b981, 0 0 80px #10b981;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+<body>
+
+    <!-- INTERACTIVE BACKGROUND -->
+    <canvas id="networkCanvas"></canvas>
+
+    <!-- CREATE OR JOIN POD MODAL -->
+    <div id="podModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div id="modalContent" class="bg-[#0a0f1a] border border-gray-800 rounded-2xl w-full max-w-lg shadow-[0_0_50px_rgba(0,0,0,0.6)] flex flex-col transform scale-95 transition-transform duration-300">
+            <div class="flex justify-between items-center p-6 border-b border-gray-800/60">
+                <h3 class="text-xl font-bold text-white tracking-wide">Create or Join Pod</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-white transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Pod Name</label>
+                <input type="text" placeholder="Enter pod name" class="w-full bg-[#12141a]/90 border border-gray-700/50 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-pod-accent transition shadow-inner text-sm mb-6">
+                
+                <div class="flex space-x-4">
+                    <button onclick="window.location.href='create-pod.html'" class="flex-1 bg-gray-800/80 hover:bg-gray-700 text-white font-semibold py-3 rounded-xl transition border border-gray-700 text-sm">Create New Pod</button>
+                    <button onclick="window.location.href='join-pod.html'" class="flex-1 bg-gray-800/80 hover:bg-gray-700 text-white font-semibold py-3 rounded-xl transition border border-gray-700 text-sm">Join Existing Pod</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKSPACE CLOUD MODAL -->
+    <div id="cloudModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div id="cloudModalContent" class="bg-[#0a0f1a] border border-gray-800 rounded-2xl w-full max-w-4xl shadow-[0_0_50px_rgba(0,0,0,0.8)] flex flex-col transform scale-95 transition-transform duration-300 h-[75vh]">
+            
+            <div class="flex justify-between items-center p-6 border-b border-gray-800/60 shrink-0 bg-[#0e1217]/50 rounded-t-2xl">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white tracking-wide">Workspace Cloud</h3>
+                        <p class="text-xs text-gray-500 font-mono tracking-widest mt-1">SECURE FILE REPOSITORY</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudModal()" class="text-gray-500 hover:text-white transition cursor-pointer bg-gray-800/50 p-2 rounded-lg hover:bg-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 flex-1 overflow-y-auto bg-transparent">
+                <div class="flex space-x-4 mb-6">
+                    <div class="flex-1 relative">
+                        <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" placeholder="Search blueprints, docs, renders..." class="w-full bg-[#12141a]/90 border border-gray-700/50 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50 transition shadow-inner text-sm">
+                    </div>
+                    <select class="bg-[#12141a]/90 border border-gray-700/50 rounded-xl px-4 py-3 text-gray-300 text-sm focus:outline-none focus:border-blue-500/50 transition cursor-pointer appearance-none">
+                        <option>All File Types</option>
+                        <option>Blueprints (.dwg)</option>
+                        <option>Documents (.pdf)</option>
+                        <option>3D Renders (.obj)</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-[#0e1217]/80 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-blue-500/40 transition group cursor-pointer">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-blue-900/30 text-blue-400 flex items-center justify-center font-mono text-[10px] font-bold border border-blue-500/30">DWG</div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white group-hover:text-blue-400 transition">Skyline_Foundation_v3.dwg</h4>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">MODIFIED: 2 HRS AGO • 24.5 MB</p>
+                            </div>
+                        </div>
+                        <button onclick="shareFileToChat('Skyline_Foundation_v3.dwg', 'DWG')" class="px-4 py-2 bg-gray-800 hover:bg-blue-600 text-gray-300 hover:text-white rounded-lg text-xs font-bold transition shadow-lg">Share</button>
+                    </div>
+
+                    <div class="bg-[#0e1217]/80 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-red-500/40 transition group cursor-pointer">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-red-900/30 text-red-400 flex items-center justify-center font-mono text-[10px] font-bold border border-red-500/30">PDF</div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white group-hover:text-red-400 transition">Structural_Load_Report.pdf</h4>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">MODIFIED: YESTERDAY • 4.2 MB</p>
+                            </div>
+                        </div>
+                        <button onclick="shareFileToChat('Structural_Load_Report.pdf', 'PDF')" class="px-4 py-2 bg-gray-800 hover:bg-pod-accent hover:text-[#0a0f1a] text-gray-300 rounded-lg text-xs font-bold transition shadow-lg">Share</button>
+                    </div>
+
+                    <div class="bg-[#0e1217]/80 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-purple-500/40 transition group cursor-pointer">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-purple-900/30 text-purple-400 flex items-center justify-center font-mono text-[10px] font-bold border border-purple-500/30">JPG</div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white group-hover:text-purple-400 transition">Site_Survey_Aerial.jpg</h4>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">MODIFIED: 3 DAYS AGO • 12.1 MB</p>
+                            </div>
+                        </div>
+                        <button onclick="shareFileToChat('Site_Survey_Aerial.jpg', 'JPG')" class="px-4 py-2 bg-gray-800 hover:bg-pod-accent hover:text-[#0a0f1a] text-gray-300 rounded-lg text-xs font-bold transition shadow-lg">Share</button>
+                    </div>
+
+                    <div class="bg-[#0e1217]/80 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-orange-500/40 transition group cursor-pointer">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-orange-900/30 text-orange-400 flex items-center justify-center font-mono text-[10px] font-bold border border-orange-500/30">OBJ</div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white group-hover:text-orange-400 transition">Lobby_Render_Mesh.obj</h4>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">MODIFIED: 1 WEEK AGO • 154 MB</p>
+                            </div>
+                        </div>
+                        <button onclick="shareFileToChat('Lobby_Render_Mesh.obj', 'OBJ')" class="px-4 py-2 bg-gray-800 hover:bg-pod-accent hover:text-[#0a0f1a] text-gray-300 rounded-lg text-xs font-bold transition shadow-lg">Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN UI OVERLAY -->
+    <div class="glass-ui">
+        
+        <!-- TOP NAVIGATION BAR (UPDATED) -->
+        <header class="h-[72px] bg-pod-panel backdrop-blur-xl border-b border-gray-800/60 flex items-center justify-between px-6 shrink-0 z-30">
+            
+            <!-- LEFT: Logo & Add Button -->
+            <div class="flex items-center space-x-4 shrink-0">
+                <button onclick="openModal()" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:shadow-[0_0_30px_rgba(16,185,129,0.8)] transition-shadow cursor-pointer">
+                    <span class="text-pod-black font-bold text-2xl leading-none">+</span>
+                </button>
+                <h1 class="text-3xl font-extrabold tracking-wide neon-text ml-2">Pods</h1>
+            </div>
+
+            <!-- MIDDLE: JOINED PODS NAV -->
+            <div class="flex-1 mx-8 flex items-center">
+                <div class="h-6 w-px bg-gray-700/50 mr-4"></div>
+                <nav class="flex items-center space-x-2 w-full">
+                    
+                    <!-- Active Pod Tab -->
+                    <button class="px-4 py-1.5 bg-pod-accent/10 border border-pod-accent/40 text-pod-accent rounded-lg text-sm font-bold shadow-[0_0_15px_rgba(16,185,129,0.1)] transition whitespace-nowrap">
+                        Skyline Tower
+                    </button>
+
+                    <!-- Inactive Pod Tabs -->
+                    <button class="px-4 py-1.5 bg-gray-800/30 border border-gray-700/50 hover:bg-gray-800 hover:border-gray-500 text-gray-400 hover:text-white rounded-lg text-sm font-medium transition whitespace-nowrap hidden md:block">
+                        Foundation Specs
+                    </button>
+                    <button class="px-4 py-1.5 bg-gray-800/30 border border-gray-700/50 hover:bg-gray-800 hover:border-gray-500 text-gray-400 hover:text-white rounded-lg text-sm font-medium transition whitespace-nowrap hidden lg:block">
+                        Lobby Redesign
+                    </button>
+
+                    <!-- Dropdown for overflow -->
+                    <div class="relative group">
+                        <button class="px-3 py-1.5 bg-gray-800/30 border border-gray-700/50 hover:bg-gray-800 hover:border-gray-500 text-gray-400 hover:text-white rounded-lg text-sm font-medium transition flex items-center space-x-1 whitespace-nowrap cursor-pointer">
+                            <span>3 More</span>
+                            <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div class="absolute top-full left-0 mt-3 w-48 bg-[#0a0f1a]/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-[100] transform translate-y-[-10px] group-hover:translate-y-0">
+                            <!-- Invisible hover bridge so cursor doesn't fall off -->
+                            <div class="absolute -top-4 left-0 w-full h-4 bg-transparent"></div>
+                            
+                            <div class="p-2 space-y-1">
+                                <button class="w-full text-left px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-800/80 rounded-lg transition flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500 mr-2"></span> Client Review
+                                </button>
+                                <button class="w-full text-left px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-800/80 rounded-lg transition flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500 mr-2"></span> HVAC Routing
+                                </button>
+                                <button class="w-full text-left px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-800/80 rounded-lg transition flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500 mr-2"></span> Structural Audit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- RIGHT: Actions -->
+            <div class="flex items-center space-x-3 shrink-0">
+                <button onclick="openCloudModal()" class="flex items-center space-x-2 px-4 py-2 rounded-lg border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 transition text-sm font-bold text-blue-400 shadow-[inset_0_0_10px_rgba(59,130,246,0.1)] cursor-pointer mr-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                    <span>Cloud</span>
+                </button>
+
+                <button onclick="window.location.href='manage-team.html'" class="flex items-center space-x-2 px-4 py-2 rounded-lg border border-pod-accent/40 bg-pod-darkgreen/30 hover:bg-pod-darkgreen/60 transition text-sm font-bold text-pod-accent shadow-[inset_0_0_10px_rgba(16,185,129,0.1)] cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <span>Manage Team</span>
+                </button>
+
+                <button onclick="window.location.href='settings.html'" class="flex items-center space-x-2 px-4 py-2 rounded-lg border border-gray-700 bg-black/40 hover:bg-gray-800 transition text-sm font-medium cursor-pointer">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- THREE-COLUMN LAYOUT -->
+        <div class="flex flex-1 overflow-hidden relative">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside class="w-[280px] bg-[#070a0f]/90 backdrop-blur-xl border-r border-gray-800/60 flex flex-col shrink-0 z-20">
+                <div class="p-6 flex-1 overflow-y-auto">
+                    <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4">Channels In Skyline Tower</h2>
+                    
+                    <div class="space-y-1">
+                        <div class="px-4 py-2.5 rounded-xl bg-pod-darkgreen/40 border border-pod-accent/30 text-pod-accent font-medium flex items-center shadow-[inset_0_0_15px_rgba(16,185,129,0.1)] cursor-pointer">
+                            <span class="mr-3 font-bold text-lg leading-none">#</span> general
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium flex items-center cursor-pointer transition">
+                            <span class="mr-3 text-pink-500">📢</span> announcements
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium flex items-center cursor-pointer transition">
+                            <span class="mr-3 text-gray-300">🎲</span> random
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium flex items-center cursor-pointer transition">
+                            <span class="mr-3 text-blue-400">💻</span> blueprints
+                        </div>
+                        
+                        <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-8 mb-4">Voice Pods</h2>
+                        <a href="voice-pod.html" class="px-4 py-2.5 rounded-xl text-gray-400 hover:bg-gray-800/50 hover:text-white font-medium flex items-center cursor-pointer transition block">
+                            <span class="mr-3">🔊</span> Design Team Alpha
+                        </a>
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-gray-800/60 bg-black/40 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white shadow-lg">JD</div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold text-white">John Doe</span>
+                            <span class="text-xs text-gray-500 flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-pod-accent mr-1"></span> Online
+                            </span>
+                        </div>
+                    </div>
+                    <a href="index.html" class="text-gray-500 hover:text-red-500 hover:bg-red-500/10 p-2 rounded-lg transition-all border border-transparent hover:border-red-500/50" title="Secure Logout">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- CENTER AREA -->
+            <main class="flex-1 bg-black/20 backdrop-blur-sm flex flex-col relative z-10">
+                
+                <div class="px-8 py-6 border-b border-gray-800/40 shrink-0">
+                    <h2 class="text-2xl font-bold text-pod-accent drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">Skyline Tower Extension</h2>
+                    <div class="text-pod-accent font-medium mt-1">#general</div>
+                    <div class="text-gray-400 text-sm mt-1">Welcome to general structural discussion.</div>
+                </div>
+
+                <div id="chatStream" class="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+                    <!-- Message 1 -->
+                    <div class="flex space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold text-white shrink-0">AC</div>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="font-bold text-white">Alex Chen</span>
+                                <span class="text-xs text-gray-500">10:30 AM</span>
+                            </div>
+                            <p class="text-gray-300 mt-1">Hey everyone! Welcome to the new Pods interface!</p>
+                        </div>
+                    </div>
+
+                    <!-- Message 2 (With AI Highlight) -->
+                    <div class="flex space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-white shrink-0">SJ</div>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="font-bold text-white">Sarah Johnson</span>
+                                <span class="text-xs text-gray-500">10:32 AM</span>
+                            </div>
+                            <p class="text-gray-300 mt-1 leading-relaxed">
+                                This is amazing! Love the dark architectural aesthetic. Lets have a call at 
+                                <span class="bg-pod-accent/20 text-pod-accent px-1.5 py-0.5 rounded font-semibold border border-pod-accent/50 cursor-help shadow-[0_0_10px_rgba(16,185,129,0.2)]">6PM</span>.
+                            </p>
+                            
+                            <div class="mt-3 bg-pod-darkgreen/50 border border-pod-accent/30 rounded-lg p-3 flex items-center justify-between shadow-[0_0_15px_rgba(16,185,129,0.05)] max-w-md">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-pod-accent animate-pulse">✨</span>
+                                    <span class="text-sm text-gray-300">Will I add this to calendar?</span>
+                                </div>
+                                <button class="text-xs bg-pod-accent text-pod-black font-bold px-4 py-1.5 rounded hover:bg-emerald-400 transition shadow-[0_0_10px_rgba(16,185,129,0.3)] cursor-pointer">Add to Cal</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message 3 -->
+                    <div class="flex space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white shrink-0">ED</div>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="font-bold text-white">Emma Davis</span>
+                                <span class="text-xs text-gray-500">10:35 AM</span>
+                            </div>
+                            <p class="text-gray-300 mt-1">The spatial design makes finding files so much easier.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-8 pb-8 pt-4 shrink-0">
+                    <div class="bg-[#12141a]/90 border border-gray-700/50 rounded-xl p-4 flex items-center shadow-lg">
+                        <input type="text" placeholder="Message #general" class="flex-1 bg-transparent text-white focus:outline-none placeholder-gray-500 text-sm">
+                        <button class="text-gray-500 hover:text-pod-accent transition px-2">✨</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR (WITH IDENTITY MATRIX TOOLTIPS) -->
+            <aside class="w-[300px] bg-[#070a0f]/90 backdrop-blur-xl border-l border-gray-800/60 flex flex-col shrink-0 relative z-20">
+                <div class="p-6">
+                    <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-6">Members — 6</h2>
+                    
+                    <div class="space-y-3">
+                        
+                        <div class="relative group cursor-pointer">
+                            <div class="p-2.5 rounded-xl border border-pod-accent shadow-[0_0_15px_rgba(16,185,129,0.15)] bg-black/40 flex items-center space-x-3 transition-colors group-hover:bg-[#121620]">
+                                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-xs font-bold text-white">AC</div>
+                                <span class="text-sm font-medium text-white">Alex Chen</span>
+                            </div>
+                            <div class="absolute right-[105%] top-1/2 -translate-y-1/2 w-48 opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 transform translate-x-2 group-hover:translate-x-0 z-[100]">
+                                <div class="bg-[#0a0f1a]/95 backdrop-blur-md border border-gray-700/50 rounded-xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] relative">
+                                    <div class="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#0a0f1a] border-t border-r border-gray-700/50 transform rotate-45"></div>
+                                    <div class="flex items-center mb-2 border-b border-gray-800 pb-2">
+                                        <span class="text-[9px] bg-red-900/30 text-red-400 border border-red-800/50 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono">HR Locked</span>
+                                    </div>
+                                    <div class="space-y-1 font-mono text-[10px]">
+                                        <div class="flex justify-between"><span class="text-gray-500">HASH:</span><span class="text-white">ARC-1104</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">ROLE:</span><span class="text-pod-accent">Struct. Eng</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">STAT:</span><span class="text-emerald-400">Online</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative group cursor-pointer">
+                            <div class="p-2.5 rounded-xl border border-pod-accent shadow-[0_0_15px_rgba(16,185,129,0.15)] bg-black/40 flex items-center space-x-3 transition-colors group-hover:bg-[#121620]">
+                                <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-bold text-white">SJ</div>
+                                <span class="text-sm font-medium text-white">Sarah Johnson</span>
+                            </div>
+                            <div class="absolute right-[105%] top-1/2 -translate-y-1/2 w-48 opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 transform translate-x-2 group-hover:translate-x-0 z-[100]">
+                                <div class="bg-[#0a0f1a]/95 backdrop-blur-md border border-gray-700/50 rounded-xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] relative">
+                                    <div class="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#0a0f1a] border-t border-r border-gray-700/50 transform rotate-45"></div>
+                                    <div class="flex items-center mb-2 border-b border-gray-800 pb-2">
+                                        <span class="text-[9px] bg-red-900/30 text-red-400 border border-red-800/50 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono">HR Locked</span>
+                                    </div>
+                                    <div class="space-y-1 font-mono text-[10px]">
+                                        <div class="flex justify-between"><span class="text-gray-500">HASH:</span><span class="text-white">ARC-1102</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">ROLE:</span><span class="text-pod-accent">Lead Arch</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">STAT:</span><span class="text-emerald-400">Online</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative group cursor-pointer">
+                            <div class="p-2.5 rounded-xl border border-gray-800 bg-[#0f1115]/80 flex items-center space-x-3 opacity-60 transition-opacity group-hover:opacity-100">
+                                <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-xs font-bold text-white">MI</div>
+                                <span class="text-sm font-medium text-gray-300">Mike Torres</span>
+                            </div>
+                            <div class="absolute right-[105%] top-1/2 -translate-y-1/2 w-48 opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 transform translate-x-2 group-hover:translate-x-0 z-[100]">
+                                <div class="bg-[#0a0f1a]/95 backdrop-blur-md border border-gray-700/50 rounded-xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] relative">
+                                    <div class="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#0a0f1a] border-t border-r border-gray-700/50 transform rotate-45"></div>
+                                    <div class="flex items-center mb-2 border-b border-gray-800 pb-2">
+                                        <span class="text-[9px] bg-red-900/30 text-red-400 border border-red-800/50 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono">HR Locked</span>
+                                    </div>
+                                    <div class="space-y-1 font-mono text-[10px]">
+                                        <div class="flex justify-between"><span class="text-gray-500">HASH:</span><span class="text-white">EXT-9921</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">ROLE:</span><span class="text-gray-400">Viewer</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">STAT:</span><span class="text-gray-500">Offline</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative group cursor-pointer">
+                            <div class="p-2.5 rounded-xl border border-pod-accent shadow-[0_0_15px_rgba(16,185,129,0.15)] bg-black/40 flex items-center space-x-3 transition-colors group-hover:bg-[#121620]">
+                                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white">ED</div>
+                                <span class="text-sm font-medium text-white">Emma Davis</span>
+                            </div>
+                            <div class="absolute right-[105%] top-1/2 -translate-y-1/2 w-48 opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 transform translate-x-2 group-hover:translate-x-0 z-[100]">
+                                <div class="bg-[#0a0f1a]/95 backdrop-blur-md border border-gray-700/50 rounded-xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.8)] relative">
+                                    <div class="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#0a0f1a] border-t border-r border-gray-700/50 transform rotate-45"></div>
+                                    <div class="flex items-center mb-2 border-b border-gray-800 pb-2">
+                                        <span class="text-[9px] bg-red-900/30 text-red-400 border border-red-800/50 px-1.5 py-0.5 rounded uppercase tracking-widest font-mono">HR Locked</span>
+                                    </div>
+                                    <div class="space-y-1 font-mono text-[10px]">
+                                        <div class="flex justify-between"><span class="text-gray-500">HASH:</span><span class="text-white">ARC-2033</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">ROLE:</span><span class="text-pod-accent">3D Render</span></div>
+                                        <div class="flex justify-between"><span class="text-gray-500">STAT:</span><span class="text-emerald-400">Online</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- Pod Modal Logic ---
+        function openModal() {
+            const modal = document.getElementById('podModal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('podModal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        document.getElementById('podModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+
+        // --- Cloud Modal Logic ---
+        function openCloudModal() {
+            const modal = document.getElementById('cloudModal');
+            const content = document.getElementById('cloudModalContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeCloudModal() {
+            const modal = document.getElementById('cloudModal');
+            const content = document.getElementById('cloudModalContent');
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        document.getElementById('cloudModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCloudModal();
+        });
+
+        // Function to share a file directly into the chat stream
+        function shareFileToChat(filename, fileType) {
+            closeCloudModal();
+            
+            // Map file types to specific accent colors for UI polish
+            const typeColors = {
+                'DWG': 'blue',
+                'PDF': 'red',
+                'JPG': 'purple',
+                'OBJ': 'orange'
+            };
+            const c = typeColors[fileType] || 'gray';
+
+            const chatStream = document.getElementById('chatStream');
+            
+            const fileMessageHTML = `
+                <div class="flex space-x-4 animate-[fadeIn_0.4s_ease-out]">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white shrink-0 shadow-lg">JD</div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline space-x-2">
+                            <span class="font-bold text-white">John Doe</span>
+                            <span class="text-xs text-gray-500">Just now</span>
+                        </div>
+                        
+                        <div class="mt-2 bg-[#0a0f1a] border border-gray-800 rounded-xl p-4 flex items-center justify-between max-w-md shadow-lg border-l-4 border-l-${c}-500 transition-all hover:bg-[#0e1217] cursor-pointer">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 rounded-lg bg-${c}-900/30 text-${c}-400 flex items-center justify-center font-mono text-[10px] font-bold border border-${c}-500/30">
+                                    ${fileType}
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">${filename}</h4>
+                                    <p class="text-[10px] text-gray-500 font-mono mt-1">SHARED FROM CLOUD</p>
+                                </div>
+                            </div>
+                            <button class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-white rounded text-xs font-bold transition">Open</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            chatStream.insertAdjacentHTML('beforeend', fileMessageHTML);
+            
+            setTimeout(() => {
+                chatStream.scrollTop = chatStream.scrollHeight;
+            }, 50);
+        }
+
+
+        // --- Background Animation Logic ---
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let particlesArray = [];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() * 1) - 0.5;
+                this.speedY = (Math.random() * 1) - 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.4)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            for (let i = 0; i < 90; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                
+                for (let j = i; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x;
+                    const dy = particlesArray[i].y - particlesArray[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(16, 185, 129, ${0.2 - distance/750})`; 
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
